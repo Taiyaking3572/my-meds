@@ -3,80 +3,81 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <meta name="apple-mobile-web-app-title" content="服薬ログ">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%23ffffff%22/><text y=%22.9em%22 font-size=%2275%22 x=%228%22>💊</text></svg>">
-    <title>服薬ログ Pro+</title>
+    <title>服薬マネージャー Multi</title>
     <style>
         :root {
             --bg: #f2f2f7; --card: #ffffff; --blue: #007aff;
             --gray: #8e8e93; --red: #ff3b30; --text: #1c1c1e;
         }
-        body { font-family: -apple-system, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: env(safe-area-inset-top) 20px 40px; display: flex; flex-direction: column; align-items: center; }
+        body { font-family: -apple-system, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: env(safe-area-inset-top) 20px 100px; display: flex; flex-direction: column; align-items: center; }
         .container { width: 100%; max-width: 400px; }
         header { margin: 20px 0; display: flex; justify-content: space-between; align-items: center; width: 100%; }
-        h1 { font-size: 24px; margin: 0; font-weight: 700; }
-        .btn-edit { color: var(--blue); font-weight: 600; border: none; background: none; font-size: 15px; }
+        h1 { font-size: 22px; margin: 0; }
+        .btn-edit { color: var(--blue); font-weight: 600; border: none; background: none; }
         
-        /* 直接入力エリア */
-        .section-label { font-size: 13px; color: var(--gray); text-transform: uppercase; margin: 0 0 8px 5px; font-weight: 600; }
-        .direct-box { background: var(--card); border-radius: 14px; padding: 12px; margin-bottom: 25px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); display: flex; gap: 10px; }
-        .direct-box input { flex: 1; border: 1px solid #e5e5ea; border-radius: 10px; padding: 10px; font-size: 16px; background: #f9f9f9; }
-        .btn-send { background: var(--blue); color: white; border: none; border-radius: 10px; padding: 0 15px; font-weight: 600; }
+        .section-label { font-size: 13px; color: var(--gray); text-transform: uppercase; margin: 15px 0 8px 5px; font-weight: 600; }
 
-        /* カードデザイン */
-        .med-card { background: var(--card); border-radius: 16px; padding: 16px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 8px rgba(0,0,0,0.04); transition: transform 0.1s; }
-        .med-card:active { transform: scale(0.98); }
-        .med-info { flex: 1; cursor: pointer; }
-        .med-title { font-size: 18px; font-weight: 600; display: block; }
-        .med-detail { font-size: 14px; color: var(--gray); margin-top: 2px; }
-        .btn-plus { width: 42px; height: 42px; background: var(--blue); border-radius: 50%; color: white; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 300; }
+        /* セットカード */
+        .med-card { 
+            background: var(--card); border-radius: 16px; padding: 16px; margin-bottom: 12px; 
+            display: flex; align-items: center; gap: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+        .checkbox-wrapper { display: flex; align-items: center; }
+        input[type="checkbox"] { width: 24px; height: 24px; border-radius: 6px; cursor: pointer; }
+
+        .med-info { flex: 1; }
+        .med-title { font-size: 17px; font-weight: 600; display: block; }
+        .med-detail { font-size: 13px; color: var(--gray); margin-top: 2px; }
 
         /* 設定モード */
         .edit-ui { display: none; flex-direction: column; width: 100%; gap: 8px; }
         .edit-ui input { padding: 10px; border: 1px solid #ddd; border-radius: 8px; font-size: 15px; }
-        .setting-active .med-info, .setting-active .btn-plus, .setting-active .direct-box, .setting-active .section-label:first-of-type { display: none; }
+        .setting-active .med-info, .setting-active .checkbox-wrapper { display: none; }
         .setting-active .edit-ui { display: flex; }
-        .btn-del { color: var(--red); font-size: 13px; text-align: left; background: none; border: none; padding: 5px 0; font-weight: 600; }
-        .btn-add-card { width: 100%; padding: 16px; border: 2px dashed #ccc; border-radius: 16px; color: var(--gray); font-weight: 600; background: none; margin-top: 10px; display: none; }
-        .setting-active .btn-add-card { display: block; }
+        .btn-del { color: var(--red); font-size: 12px; text-align: left; background: none; border: none; padding: 5px 0; }
 
-        /* バックアップ機能 */
-        .backup-section { margin-top: 30px; display: none; border-top: 1px solid #ddd; padding-top: 20px; }
-        .setting-active .backup-section { display: flex; flex-direction: column; gap: 10px; }
-        .btn-sub { background: #e5e5ea; color: var(--text); padding: 12px; border-radius: 10px; border: none; font-size: 14px; font-weight: 500; }
+        /* 下部固定ボタン */
+        .footer-nav {
+            position: fixed; bottom: 0; left: 0; right: 0;
+            background: rgba(255,255,255,0.8); backdrop-filter: blur(10px);
+            padding: 20px; display: flex; justify-content: center;
+            border-top: 1px solid #ddd;
+        }
+        .btn-bulk-send {
+            background: var(--blue); color: white; border: none; border-radius: 12px;
+            padding: 12px 40px; font-size: 17px; font-weight: 600; width: 100%; max-width: 360px;
+        }
+        .setting-active .footer-nav { display: none; }
+
+        .btn-add-card { width: 100%; padding: 15px; border: 2px dashed #ccc; border-radius: 16px; color: var(--gray); font-weight: 600; background: none; margin-top: 10px; display: none; }
+        .setting-active .btn-add-card { display: block; }
     </style>
 </head>
 <body>
 
 <div class="container" id="app">
     <header>
-        <h1>服薬ログ</h1>
+        <h1>服薬セット選択</h1>
         <button class="btn-edit" onclick="toggleSettings()" id="toggleBtn">設定</button>
     </header>
 
-    <div class="section-label">今すぐ記録</div>
-    <div class="direct-box">
-        <input type="text" id="direct-input" placeholder="薬の名前を入力...">
-        <button class="btn-send" onclick="sendDirect()">送信</button>
-    </div>
-
-    <div class="section-label">いつもの薬</div>
+    <div class="section-label">セットを選んで記録</div>
     <div id="med-list"></div>
-    <button class="btn-add-card" onclick="addMed()">＋ 新しい項目を追加</button>
+    <button class="btn-add-card" onclick="addMed()">＋ 新しいセットを追加</button>
 
-    <div class="backup-section">
-        <div class="section-label">データの管理</div>
-        <button class="btn-sub" onclick="exportData()">設定をコピー（バックアップ）</button>
-        <button class="btn-sub" onclick="importData()">設定を復元（リストア）</button>
+    <div class="footer-nav">
+        <button class="btn-bulk-send" onclick="sendSelected()">選択したセットを記録</button>
     </div>
 </div>
 
 <script>
-    let meds = JSON.parse(localStorage.getItem('medData')) || [
-        {t: '朝の薬', d: 'ビタミン剤、胃薬'},
-        {t: '夜の薬', d: '眠気どめ'}
+    let meds = JSON.parse(localStorage.getItem('medDataV2')) || [
+        {t: '基本セット', d: 'ビタミンA, 胃薬', selected: false},
+        {t: '風邪セット', d: '解熱剤, 咳止め', selected: false}
     ];
 
     function render() {
@@ -86,56 +87,52 @@
             const div = document.createElement('div');
             div.className = 'med-card';
             div.innerHTML = `
-                <div class="med-info" onclick="send(${i})">
+                <div class="checkbox-wrapper">
+                    <input type="checkbox" ${m.selected ? 'checked' : ''} onchange="toggleSelect(${i})">
+                </div>
+                <div class="med-info" onclick="toggleSelect(${i}); render();">
                     <span class="med-title">${m.t}</span>
                     <span class="med-detail">${m.d}</span>
                 </div>
                 <div class="edit-ui">
-                    <input type="text" value="${m.t}" oninput="update(${i},'t',this.value)" placeholder="タイトル">
-                    <input type="text" value="${m.d}" oninput="update(${i},'d',this.value)" placeholder="薬の内容">
-                    <button class="btn-del" onclick="del(${i})">この項目を削除</button>
+                    <input type="text" value="${m.t}" oninput="update(${i},'t',this.value)" placeholder="セット名">
+                    <input type="text" value="${m.d}" oninput="update(${i},'d',this.value)" placeholder="中身（薬の名前など）">
+                    <button class="btn-del" onclick="del(${i})">削除</button>
                 </div>
-                <div class="btn-plus" onclick="send(${i})">＋</div>
             `;
             list.appendChild(div);
         });
     }
 
+    function toggleSelect(i) { meds[i].selected = !meds[i].selected; }
     function toggleSettings() {
         const active = document.getElementById('app').classList.toggle('setting-active');
         document.getElementById('toggleBtn').textContent = active ? '完了' : '設定';
         if (!active) save();
     }
-
     function update(i, k, v) { meds[i][k] = v; }
-    function addMed() { meds.push({t: '新しい項目', d: '薬の名前'}); render(); }
-    function del(i) { if(confirm('削除しますか？')) { meds.splice(i,1); render(); } }
-    function save() { localStorage.setItem('medData', JSON.stringify(meds)); render(); }
+    function addMed() { meds.push({t: '新しいセット', d: '薬名', selected: false}); render(); }
+    function del(i) { meds.splice(i,1); render(); }
+    function save() { localStorage.setItem('medDataV2', JSON.stringify(meds)); render(); }
 
-    function send(i) {
-        if(document.getElementById('app').classList.contains('setting-active')) return;
-        const msg = `${meds[i].t}|${meds[i].d}`;
-        location.href = `shortcuts://run-shortcut?name=服薬記録&input=${encodeURIComponent(msg)}`;
-    }
-
-    function sendDirect() {
-        const val = document.getElementById('direct-input').value.trim();
-        if(!val) return;
-        location.href = `shortcuts://run-shortcut?name=服薬記録&input=${encodeURIComponent('直接入力|'+val)}`;
-        document.getElementById('direct-input').value = '';
-    }
-
-    function exportData() {
-        const str = JSON.stringify(meds);
-        navigator.clipboard.writeText(str).then(() => alert('設定をコピーしました。メモ帳等に保存してください。'));
-    }
-
-    function importData() {
-        const str = prompt('バックアップしたテキストを貼り付けてください');
-        if(str) {
-            try { meds = JSON.parse(str); save(); render(); alert('復元しました！'); }
-            catch(e) { alert('形式が正しくありません'); }
+    function sendSelected() {
+        const selectedMeds = meds.filter(m => m.selected);
+        if (selectedMeds.length === 0) {
+            alert('セットを選択してください');
+            return;
         }
+
+        const titles = selectedMeds.map(m => m.t).join('＆');
+        const details = selectedMeds.map(m => `【${m.t}】\n${m.d}`).join('\n\n');
+        
+        // 「セット名A＆セット名B | 内容詳細」の形式で送信
+        const msg = `${titles}|${details}`;
+        location.href = `shortcuts://run-shortcut?name=服薬記録&input=${encodeURIComponent(msg)}`;
+        
+        // 送信後にチェックを外す
+        meds.forEach(m => m.selected = false);
+        save();
+        render();
     }
 
     render();
